@@ -1,0 +1,152 @@
+% Compile twice with pdfLaTeX. All sources are linked inline.
+% The body starts below the byline. Lambda rates are a December 2026 snapshot. Runtimes, bids, clearing prices and futures trades are illustrative.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{mathpazo}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage[scaled=.92]{helvet}
+\usepackage{microtype,booktabs,xcolor,fancyhdr}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=.91in,bottom=.96in,
+            headheight=15pt,headsep=15pt,footskip=30pt]{geometry}
+\definecolor{ink}{HTML}{172831}
+\definecolor{link}{HTML}{006966}
+\definecolor{muted}{HTML}{536671}
+\definecolor{hairline}{HTML}{B2C9C8}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,
+  pdftitle={What's a GPU-hour worth?},pdfauthor={Gabe Smithline},
+  pdfsubject={Combinatorial auctions, product-mix auctions, and GPU futures}]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\linespread{1.075}
+\setlength{\emergencystretch}{1.5em}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\sffamily\small\color{muted}\href{https://gsmithline.github.io/}{gsmithline.github.io}}
+\fancyfoot[R]{\sffamily\small\color{muted}\thepage}
+\newcommand{\topic}[1]{\par\addvspace{10pt}{\large\bfseries #1\par}\nopagebreak}
+\newcommand{\masthead}[1]{{\sffamily\footnotesize\bfseries\color{link}\textls[110]{#1}\par}
+  {\color{hairline}\hrule height .65pt}\vspace{6pt}}
+\raggedbottom
+
+\begin{document}
+\color{ink}
+\masthead{MARKET DESIGN}
+{\fontsize{29}{33}\selectfont\bfseries What's a GPU-hour worth?\par}
+{\sffamily\color{muted}Gabe Smithline\hfill December 2026\par}
+\vspace{5pt}
+% Opening
+I'm spending the last few days of 2026 trying to squeeze more experiments out of the measly amount of compute I can get my hands on as a lowly PhD student. While I wait for my jobs to be picked up, I keep wondering how much I'd be willing to pay to rent a single GPU for the night.
+
+It depends. Can I get the other GPUs I need for the experiment?
+
+Suppose a training run needs eight A100s on the same machine for twelve uninterrupted hours. That's 96 GPU-hours. One A100 for four days is also 96 GPU-hours. Give me the second option and I'll start looking up deadlines for other conferences.
+
+\topic{Where do I get compute?}
+Right now I'm using Great Lakes, the University of Michigan's shared computing cluster. In my admittedly biased opinion, we're criminally short on GPUs for a research university of Michigan's size, but this is a problem many other places have. My conviction on this point grows every time I type \texttt{squeue}.
+
+So say I get tired of waiting and decide to rent the GPUs myself. I can spin up a machine on demand through \href{https://lambda.com/pricing}{Lambda} if one's available or whatever platform I pick (some are cheaper but each comes with its own caveats). If I know when I'll need it, I can reserve a block of time in advance through \href{https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-how.html}{AWS}. If I'm running a bunch of small experiments that I can pause and restart, I might take the discount on \href{https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-spot-instances.html}{spot instances} and risk getting kicked off.
+
+Some of my brother's friends are behind \href{https://compute.ornn.com/buy-now}{Ornn}, a marketplace for compute (if they ever read this please sponsor me). There I can pay the listed price or submit a limit order and see if anyone will rent me the machine for less.
+
+\topic{Which machine is cheaper?}
+Here are \href{https://lambda.com/pricing}{Lambda's posted rates} on December 30, 2026, for eight-GPU machines with 80 GB of memory per GPU. The rates exclude tax. The run times are hypothetical.
+
+\begingroup
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{center}
+\begin{tabular*}{.97\linewidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\sffamily Machine & \sffamily Price per GPU-hour & \sffamily Run time & \sffamily Cost of the run \\
+\midrule
+Eight A100s & \$3.19 & 12 hours & \$306.24 \\
+Eight H100s & \$4.59 & 8 hours & \$293.76 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\endgroup
+
+If I pay just for the time I use, the H100s save me \$12.48. Now suppose the provider sells only twelve-hour blocks at those same hourly rates. At \$440.64 for the H100s, I'd take the A100s.
+
+The provider changed the size of the block and I switched machines. Neither hourly rate moved. So if I were designing a market for compute, what exactly would I let people bid on?
+
+\newpage
+\masthead{GPU AUCTIONS}
+\topic{Combinatorial auctions}
+If I'm testing configurations and I get seven GPUs, I can start the eighth experiment when the first one finishes. If I need all eight GPUs to fit a single model in memory, I'm out of luck.
+
+Bidding on GPUs separately, I could end up paying for seven and getting no training done. Auction theorists call this the \emph{exposure problem}. Doing a little homework for this post, I found out my PhD advisor and a few others were \href{https://strategicreasoning.org/publications/2005/exploring-bidding-strategies-for-market-based-scheduling/}{studying a version of this problem} over twenty years ago.
+
+A \emph{combinatorial auction} lets me bid on the whole package. I can offer \$300 for eight H100s on the same machine from 8 p.m. to 8 a.m. I either get the entire package or pay nothing. The GPUs are \emph{complements} for this job. The eighth one makes the first seven useful.
+
+The \href{https://www.usenix.org/conference/nsdi20/presentation/mahajan}{Themis} cluster scheduler even lets jobs bid for bundles of GPUs. Each bid compares the job's expected completion time with how long it would take on its fair share of the cluster.
+
+\topic{Product-mix auctions}
+Once the provider packages the GPUs into machines, I have a different problem. I'd take either the H100s or the A100s. The machines are \emph{substitutes}. How do I bid on both without getting stuck paying for two training runs?
+
+I first heard about the \href{https://doi.org/10.1093/acprof:oso/9780199570515.003.0011}{product-mix auction} in a series of talks Elizabeth Baldwin gave at GAIMSS 2026. Kinda cool how it's actually used in practice by the Bank of England.
+
+Paul Klemperer designed the auction after the \href{https://www.economics.ox.ac.uk/node/1203701}{2007 run on Northern Rock}. The Bank \href{https://www.bankofengland.co.uk/-/media/boe/files/working-paper/2023/an-evaluation-of-the-bank-of-englands-iltr-operations.pdf}{introduced it in June 2010}. Borrowers could offer different rates for the same loan depending on the collateral they pledged. Their bids and the Bank's lending terms jointly determined rates and how much the Bank lent against each kind of collateral.
+
+Suppose a provider has one machine of each type free tonight. In this example, each row is a single bid for twelve hours on either machine.
+
+\begingroup
+\setlength{\tabcolsep}{7pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{center}
+\begin{tabular*}{.94\linewidth}{@{}l@{\extracolsep{\fill}}rrr@{}}
+\toprule
+\sffamily Lab & \sffamily Eight H100s & \sffamily Eight A100s & \sffamily H100 premium \\
+\midrule
+My lab    & \$300 & \$210 & \$90 \\
+Other lab & \$280 & \$120 & \$160 \\
+\bottomrule
+\end{tabular*}
+\end{center}
+\endgroup
+
+I bid more for each machine. Who should get the H100s?
+
+The other lab. If I get the H100s, our bids add up to \$420. Swap us and we get \$490. The upgrade is worth \$90 to me and \$160 to them. That's where the extra \$70 comes from.
+
+Say the A100s go for \$130 and the H100s for \$250. Would I pay \$120 for a \$90 upgrade? No. Would the other lab pay \$120 for a \$160 upgrade? Happily. We each want a different machine, so the market clears. With the A100s at \$130, any premium strictly between \$90 and \$160 would do.
+
+I'd love to replay a week of jobs. How much more productive could I be if I could bid for any eight consecutive hours before my deadline instead of buying the whole night?
+
+\newpage
+\masthead{GPU FUTURES CONTRACTS}
+\topic{Can I hedge my cloud bill?}
+Up to this point I've been trying to get a machine for tonight. Now suppose I'm putting together a budget for a few months of LLM training. I know I'll need a lot of H100s in March. I'd prefer to wait until February to decide exactly how many to rent and when. What if rental prices double in the meantime?
+
+The cloud provider has the opposite worry. It's already bought the GPUs. What if rental prices fall by half?
+
+This is where compute starts to look a lot like a commodity. My lab wants protection against rising prices. The provider wants protection against falling prices. We could take opposite sides of a futures contract.
+
+In Europe, \href{https://computemarkets.eu/}{PM MTF} lists quarterly GPU futures. In the US, Ornn and Intercontinental Exchange (ICE) \href{https://ir.theice.com/press/news-details/2026/ICE-and-Ornn-to-Launch-GPU-Compute-Futures-Contracts/}{announced plans} in May for futures tied to GPU rental prices. The first two \href{https://data.ornn.com/publications/introduction-to-compute-markets-3}{proposed ICE contracts} cover H100s and B200s. They'd settle in cash against the monthly average of the corresponding Ornn Compute Price Index. Buying one wouldn't reserve a single GPU.
+
+\topic{What does the contract actually buy me?}
+Say my lab buys March H100 futures at \$2.50 per GPU-hour. If the index averages \$3 in March, we gain 50 cents per GPU-hour covered by the contract. If it averages \$2, we lose 50 cents. A provider selling the same contract would have the opposite payoff.
+
+Now suppose we actually rent H100s at \$3.25 per GPU-hour when the index averages \$3. Here's what we pay per GPU-hour before fees, assuming we hedge exactly what we use.
+\[
+  \underbrace{\text{\$3.25}}_{\text{rent}} -
+  \underbrace{\text{\$0.50}}_{\text{futures gain}} =
+  \underbrace{\text{\$2.75}}_{\text{net cost}}
+\]
+
+Why didn't we end up paying \$2.50? Ornn's \href{https://data.ornn.com/publications/introduction-to-compute-markets-1}{index tracks on-demand transactions} across the market. We rented a particular machine at a particular time. The risk that those prices move differently is called \emph{basis risk}.
+
+\topic{What's the cost of waiting two hours?}
+Go back to the two machines in the auction. Suppose I can book either twelve-hour block at the auction prices whenever I'm ready. I've got twelve hours until the deadline. The \$130 A100s will get me there with no time to spare.
+
+Now say I wait two hours. I've got ten hours left and a twelve-hour run. The \$250 H100s can do it in eight.
+
+Remember that \$120 upgrade I was so happy to pass on? If I want to make the deadline, I'm buying it.
+
+Neither rental price moved a cent. And if the H100 index settles at my entry price, the futures contract pays me exactly zero.
+
+How well can I hedge the cost of finishing an experiment when the set of machines I can use shrinks every hour?
+
+\end{document}

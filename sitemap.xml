@@ -17,8 +17,13 @@
   </url>
   <url>
     <loc>https://gsmithline.github.io/blog.html</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://gsmithline.github.io/blog/gpu-hour.html</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://gsmithline.github.io/blog/causality-game-theory.html</loc>

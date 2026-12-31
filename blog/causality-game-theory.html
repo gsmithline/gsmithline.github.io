@@ -60,157 +60,8 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" async></script>
     
+    <link rel="stylesheet" href="../assets/css/blog-post.css">
     <style>
-        /* Blog Post Specific Styles */
-        .blog-header {
-            margin-bottom: 2rem;
-            padding-bottom: 1.5rem;
-            border-bottom: 1px solid var(--border-color);
-        }
-        
-        .blog-title {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--umich-blue);
-            margin-bottom: 0.75rem;
-            line-height: 1.2;
-        }
-        
-        .blog-meta {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-        }
-        
-        .blog-meta .author {
-            font-weight: 500;
-            color: var(--text-secondary);
-        }
-        
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            margin-bottom: 1.5rem;
-            transition: color var(--transition-fast);
-        }
-        
-        .back-link:hover {
-            color: var(--umich-blue);
-            text-decoration: none;
-        }
-        
-        /* Article Content */
-        .blog-content {
-            font-family: var(--font-serif);
-            font-size: 1.1rem;
-            line-height: 1.8;
-        }
-        
-        .blog-content h2 {
-            font-family: var(--font-sans);
-            font-size: 1.6rem;
-            font-weight: 600;
-            color: var(--umich-blue);
-            margin-top: 2.5rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 2px solid var(--umich-maize);
-        }
-        
-        .blog-content h3 {
-            font-family: var(--font-sans);
-            font-size: 1.3rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-top: 2rem;
-            margin-bottom: 0.75rem;
-        }
-        
-        .blog-content h4 {
-            font-family: var(--font-sans);
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            margin-top: 1.5rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .blog-content p {
-            color: var(--text-secondary);
-            margin-bottom: 1.25rem;
-        }
-        
-        .blog-content ul, .blog-content ol {
-            margin-bottom: 1.25rem;
-            padding-left: 1.5rem;
-        }
-        
-        .blog-content li {
-            margin-bottom: 0.5rem;
-            color: var(--text-secondary);
-        }
-        
-        /* Math display */
-        .blog-content .MathJax {
-            font-size: 1rem;
-        }
-        
-        /* Figure styles */
-        .figure-container {
-            margin: 2rem 0;
-            padding: 1.5rem;
-            background: var(--bg-light);
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-        }
-        
-        .figure-caption {
-            font-family: var(--font-sans);
-            font-size: 0.9rem;
-            color: var(--text-muted);
-            margin-top: 1rem;
-            padding-top: 0.75rem;
-            border-top: 1px solid var(--border-color);
-            text-align: center;
-        }
-        
-        .figure-caption strong {
-            color: var(--text-secondary);
-        }
-        
-        /* Game theory table (payoff matrix) */
-        .payoff-matrix {
-            width: auto;
-            margin: 1rem auto;
-            border-collapse: collapse;
-            font-family: var(--font-sans);
-            font-size: 0.95rem;
-        }
-        
-        .payoff-matrix th, .payoff-matrix td {
-            padding: 12px 20px;
-            text-align: center;
-            border: 1px solid var(--border-color);
-        }
-        
-        .payoff-matrix th {
-            background: var(--umich-blue);
-            color: white;
-            font-weight: 600;
-        }
-        
-        .payoff-matrix td:first-child {
-            background: var(--umich-blue);
-            color: white;
-            font-weight: 600;
-        }
-        
-        .payoff-matrix td {
-            background: white;
-        }
-        
         /* Diagram styles */
         .diagram-svg {
             display: block;
@@ -229,15 +80,6 @@
         
         .definition-box strong {
             color: var(--umich-blue);
-        }
-        
-        /* Blockquote for emphasis */
-        .blog-content blockquote {
-            border-left: 4px solid var(--umich-maize);
-            padding-left: 1.5rem;
-            margin: 1.5rem 0;
-            font-style: italic;
-            color: var(--text-secondary);
         }
         
         /* References section */
@@ -263,27 +105,6 @@
             margin-bottom: 0.75rem;
             color: var(--text-secondary);
         }
-        
-        /* Tags */
-        .blog-tags-container {
-            margin-top: 2rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid var(--border-color);
-        }
-        
-        .blog-tag {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            margin-right: 0.5rem;
-            margin-bottom: 0.5rem;
-        }
-        
-        .tag-game-theory { background: #dbeafe; color: #1e40af; }
-        .tag-causality { background: #fef3c7; color: #92400e; }
-        .tag-ai { background: #d1fae5; color: #065f46; }
         
         /* Node styles for diagrams */
         .node {
@@ -325,14 +146,6 @@
         
         .node-utility span {
             transform: rotate(-45deg);
-        }
-
-        /* Display equations get their own scroll box rather than widening the page */
-        mjx-container[display="true"] {
-            max-width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-            padding-bottom: 2px;
         }
 
         /* A long inline formula cannot wrap, so on phones let its paragraph
@@ -511,7 +324,7 @@
                         
                         <!-- Figure 1: Payoff Matrix -->
                         <div class="figure-container">
-                            <table class="payoff-matrix">
+                            <table class="blog-table">
                                 <thead>
                                     <tr>
                                         <th></th>
